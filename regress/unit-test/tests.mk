@@ -18,6 +18,8 @@ TESTS = \
 	lib/libgfarm/gfarm/humanize_number_test \
 	lib/libgfarm/gfarm/hostspec_test \
 	lib/libgfarm/gfarm/gfp_xdr_test \
+	server/gfmd/host_test \
+	server/gfmd/user_test \
 	server/gfmd/quota_test \
 	server/gfmd/inode_test \
 	server/gfsd/write_verify_test \
@@ -70,24 +72,23 @@ GFURL_OBJS = $(GFPREP_BUILDDIR)/gfurl.o $(GFPREP_BUILDDIR)/gfurl_local.o \
 	$(GFPREP_BUILDDIR)/gfurl_gfarm.o $(GFPREP_BUILDDIR)/gfurl_hpss.o \
 	$(GFPREP_BUILDDIR)/gfarm_cmd.o $(GFPREP_BUILDDIR)/gfmsg.o
 
-# a module which is included by the test has to be excluded
-server/gfmd/quota_test: TEST_OBJS = \
-	$(filter-out $(GFMD_BUILDDIR)/quota.o,$(GFMD_OBJS))
-server/gfmd/inode_test: TEST_OBJS = $(GFMD_OBJS)
-server/gfmd/quota_test server/gfmd/inode_test: \
-	TEST_LDLIBS = $(metadb_client_libs)
+# a module which is included by the test has to be excluded.
+# server/gfmd/foo_test.c includes foo.c
+GFMD_TESTS = $(filter server/gfmd/%,$(TESTS))
+$(GFMD_TESTS): TEST_OBJS = server/gfmd/gfmd_setup.o $(filter-out \
+	$(GFMD_BUILDDIR)/$(patsubst %_test,%.o,$(notdir $@)),$(GFMD_OBJS))
+$(GFMD_TESTS): TEST_LDLIBS = $(metadb_client_libs)
 server/gfsd/write_verify_test: TEST_OBJS = \
 	$(filter-out $(GFSD_BUILDDIR)/write_verify.o,$(GFSD_OBJS))
 gftool/gfprep/gfurl_test: TEST_OBJS = \
 	$(filter-out $(GFPREP_BUILDDIR)/gfurl.o,$(GFURL_OBJS))
 gftool/gfpconcat/pconcat_test: TEST_OBJS = $(GFURL_OBJS)
 
-server/gfmd/quota_test server/gfmd/inode_test: \
-	server/gfmd/gfmd_without_main.o
+$(GFMD_TESTS): server/gfmd/gfmd_without_main.o server/gfmd/gfmd_setup.o
 server/gfsd/write_verify_test: server/gfsd/gfsd_without_main.o
 
 # always rebuild, because the tests depend on *.c files of the products
-$(TESTS:=.o): %.o: $(srcdir)/%.c FORCE
+$(TESTS:=.o) server/gfmd/gfmd_setup.o: %.o: $(srcdir)/%.c FORCE
 	@mkdir -p $(dir $@)
 	$(CC) $(UT_CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
