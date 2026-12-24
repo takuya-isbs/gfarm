@@ -1,3 +1,25 @@
+UNIT TESTS
+
+the tests under the "unit-test" directory need neither installation of Gfarm,
+any daemon nor any configuration file.  to run these:
+
+	cd unit-test && make test-unit
+
+GNU make, a C compiler and the header files of OpenSSL are necessary.
+see unit-test/Makefile about AddressSanitizer and ThreadSanitizer.
+
+where to add a new test:
+	- unit-test: whether the decision of a function or a module is correct.
+	  e.g. boundary values, wrong inputs, combinations of many conditions
+	- this directory: whether a command, gfmd and gfsd work together.
+	  if both are related, test all combinations in unit-test, and only
+	  a typical one here
+
+to add a unit test, create unit-test/<path of the source>/<name>_test.c,
+and add its name to TESTS in unit-test/tests.mk.
+the test exits with ut_result() after calling UT_CHECK() in unit_test.h.
+
+
 TO RUN TEST
 
 1. "/tmp" directory must exist and must be writable by the user who will
