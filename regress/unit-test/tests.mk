@@ -24,6 +24,9 @@ TESTS = \
 	server/gfmd/quota_test \
 	server/gfmd/inode_test \
 	server/gfsd/write_verify_test \
+	gftool/gfhost/gfhost_test \
+	gftool/gfncopy/gfncopy_test \
+	gftool/gfquota/gfedquota_test \
 	gftool/gfprep/gfprep_test \
 	gftool/gfprep/gfurl_test \
 	gftool/gfpconcat/pconcat_test \
@@ -58,7 +61,9 @@ server/gfsd/%.o: TEST_INCLUDES = -I$(GFSD_SRCDIR) \
 	-DGFARM_DEFAULT_BINDIR='"/nonexistent"'
 gftool/%.o: TEST_INCLUDES = -I$(top_srcdir)/gftool/gfpconcat \
 	-I$(top_srcdir)/gftool/gfsetfacl -I$(GFPREP_SRCDIR) \
-	-I$(GFREP_SRCDIR)
+	-I$(GFREP_SRCDIR) -I$(top_srcdir)/gftool/gfhost \
+	-I$(top_srcdir)/gftool/gfncopy \
+	-I$(top_srcdir)/gftool/gfquota/gfedquota
 
 # objects
 
