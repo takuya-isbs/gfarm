@@ -14,6 +14,7 @@ TESTS = \
 	lib/libgfarm/gfutil/utf8_test \
 	lib/libgfarm/gfarm/liberror_test \
 	lib/libgfarm/gfarm/path_dir_test \
+	lib/libgfarm/gfarm/conn_cache_test \
 	lib/libgfarm/gfarm/humanize_number_test \
 	lib/libgfarm/gfarm/hostspec_test \
 	lib/libgfarm/gfarm/gfp_xdr_test \

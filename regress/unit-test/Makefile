@@ -8,6 +8,10 @@
 # to use AddressSanitizer:
 #	$ make test-unit BUILDDIR=build-asan \
 #		CONFIGURE_OPTS='CFLAGS="-g -O1 -Wall -fsanitize=address"'
+#
+# to use ThreadSanitizer:
+#	$ make test-unit BUILDDIR=build-tsan \
+#		CONFIGURE_OPTS='CFLAGS="-g -O1 -Wall -fsanitize=thread"'
 
 UT_SRCDIR := $(CURDIR)
 TOP_SRCDIR := $(abspath $(UT_SRCDIR)/../..)

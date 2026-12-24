@@ -1,7 +1,6 @@
 # this should be the first because this does not move to lost+found
 gftool/gfcksum/gfcksum-c.mismatch.sh
 
-lib/libgfarm/gfarm/conn_cache/conn_cache_stress.sh
 lib/libgfarm/gfarm/gfs_acl/empty_access_dir.sh
 lib/libgfarm/gfarm/gfs_acl/empty_access_file.sh
 lib/libgfarm/gfarm/gfs_acl/empty_default_dir.sh
