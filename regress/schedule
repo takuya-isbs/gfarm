@@ -125,7 +125,6 @@ gftool/gfprep/gfprep_N.sh
 # gftool/gfrep
 gftool/gfrep/gfrep-N-dst.sh
 
-gftool/gfptar/flake8.sh
 gftool/gfptar/gfptar.sh
 gftool/gfrmdir/rmdir.sh
 gftool/gfrmdir/rmdir_symlink.sh

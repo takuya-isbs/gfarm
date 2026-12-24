@@ -18,12 +18,12 @@ jobs:
       - name: checkout
         uses: actions/checkout@v7
 
-      # without docopt and schema, the test of gfptar is skipped
+      # the tests of gfptar are skipped without docopt, schema or flake8
       - name: install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            gcc make libssl-dev python3-docopt python3-schema
+            gcc make libssl-dev python3-docopt python3-schema flake8
 
       - name: make test-unit
         run: make -j"$(nproc)" -C regress/unit-test test-unit

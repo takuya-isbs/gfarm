@@ -29,12 +29,11 @@ TESTS = \
 # commands have to be added to BUILD_SUBDIRS in Makefile.
 SH_TESTS = \
 	gftool/gfjournal/gfjournal_test \
-	gftool/gfpath/gfpath_test
+	gftool/gfpath/gfpath_test \
+	gftool/gfptar/flake8_test \
+	gftool/gfptar/gfptar_test
 
-# the unit tests of gfptar are embedded in itself
 PYTHON = python3
-GFPTAR = $(top_srcdir)/gftool/gfptar/gfptar
-GFPTAR_TEST = gftool/gfptar/gfptar
 
 GFSD_SRCDIR = $(top_srcdir)/server/gfsd
 GFSD_BUILDDIR = $(top_builddir)/server/gfsd
@@ -109,7 +108,7 @@ $(TESTS): %: %.o
 # configuration files of the user are not used.
 # temporary files, which only the test of gfptar creates, are put here too.
 test-unit: $(TESTS)
-	@mkdir -p $(dir $(SH_TESTS) $(GFPTAR_TEST)) tmp
+	@mkdir -p $(dir $(SH_TESTS)) tmp
 	@TMPDIR=`pwd`/tmp; HOME=$$TMPDIR; \
 	GFARM_CONFIG_FILE=$(srcdir)/gfarm2.conf; \
 	top_builddir=$(top_builddir); top_srcdir=$(top_srcdir); \
@@ -131,12 +130,6 @@ test-unit: $(TESTS)
 	}; \
 	for t in $(TESTS); do run $$t ./$$t; done; \
 	for t in $(SH_TESTS); do run $$t sh $(srcdir)/$$t.sh; done; \
-	if $(PYTHON) -c 'import docopt, schema' 2> /dev/null; then \
-		run $(GFPTAR_TEST) $(PYTHON) $(GFPTAR) --test-unit; \
-	else \
-		echo "SKIP $(GFPTAR_TEST): no $(PYTHON), docopt or schema"; \
-		total=`expr $$total + 1`; skipped=`expr $$skipped + 1`; \
-	fi; \
 	echo "$$total tests, $$failed failed, $$skipped skipped"; \
 	test $$failed -eq 0
 
