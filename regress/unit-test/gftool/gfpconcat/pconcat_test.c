@@ -2,7 +2,16 @@
 
 #include "unit_test.h"
 
-/* a superset of gfpconcat_get_range_test() in pconcat.c */
+struct range_pattern {
+	int expect_pattern;
+	off_t assigned_offset;
+	off_t assigned_size;
+	off_t part_offset;
+	off_t part_size;
+	off_t expect_offset;
+	off_t expect_size;
+};
+
 static const struct range_pattern range_tests[] = {
 	/* pattern, assigned offset, size, part offset, size, offset, size */
 	{ 0, 10, 10, 0, 10, 0, 0 },	/* out of range */

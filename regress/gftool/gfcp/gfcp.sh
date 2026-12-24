@@ -24,7 +24,7 @@ get_mode_local()
 test_write_to_gfarm_j1()
 {
     gfrm -f $gfile_out
-    # with -t (range_test once)
+    # with -t
     $GFCP -t -j 1 file:$lfile1 $gfile_out
 }
 

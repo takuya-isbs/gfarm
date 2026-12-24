@@ -132,70 +132,6 @@ gfpconcat_get_range(off_t assigned_offset, off_t assigned_size,
 	}
 }
 
-struct range_pattern {
-	int expect_pattern;
-	off_t assigned_offset;
-	off_t assigned_size;
-	off_t part_offset;
-	off_t part_size;
-	off_t expect_offset;
-	off_t expect_size;
-};
-
-static int
-gfpconcat_get_range_test(void)
-{
-	struct range_pattern patterns[] = {
-		{ 0, 10, 10, 0, 10, 0, 0 },	/* PAT 0 : out of range */
-		{ 1, 10, 10, 20, 10, 0, 0 },	/* PAT 1 : out of range */
-		{ 2, 10, 10, 5, 10, 10, 5 },	/* PAT 2 : left assigned */
-		{ 3, 10, 10, 15, 10, 15, 5 },	/* PAT 3 : right assigned */
-		{ 4, 10, 10, 11, 5, 11, 5 },	/* PAT 4 : full part */
-		{ 5, 10, 10, 5, 20, 10, 10 },	/* PAT 5 : full assigned (1) */
-		{ 6, 10, 10, 10, 11, 10, 10 },	/* PAT 6 : full assigned (2) */
-
-		/* boundary */
-		{ 0, 1, 1, 0, 1, 0, 0 },
-		{ 1, 1, 1, 2, 1, 0, 0 },
-		{ 2, 1, 2, 0, 2, 1, 1 },
-		{ 3, 1, 2, 2, 2, 2, 1 },
-		{ 4, 1, 2, 1, 1, 1, 1 },
-		{ 5, 1, 2, 0, 3, 1, 2 },
-		{ 6, 1, 2, 1, 3, 1, 2 },
-
-		/* example */
-		{ 6, 2110911, 1, 2110911, 1048937, 2110911, 1 },
-	};
-	size_t num = sizeof(patterns) / sizeof(patterns[0]);
-	int i;
-
-	gfmsg_debug("gfpconcat_get_range_test: num=%ld", num);
-	for (i = 0; i < num; i++) {
-		struct range_pattern *p = &patterns[i];
-		struct gfpconcat_range range;
-
-		gfpconcat_get_range(p->assigned_offset, p->assigned_size,
-		    p->part_offset, p->part_size, &range);
-		if (range.pattern != p->expect_pattern
-		    || range.offset != p->expect_offset
-		    || range.size != p->expect_size) {
-			gfmsg_error("gfpconcat_get_range_test[%d]: "
-			   "range.pattern=%d, p->expect_pattern=%d, "
-			   "range.offset=%lld, p->expect_offset=%lld, "
-			   "range.size=%lld, p->expect_size=%lld\n", i,
-			    range.pattern, p->expect_pattern,
-			    (long long)range.offset,
-			    (long long)p->expect_offset,
-			    (long long)range.size,
-			    (long long)p->expect_size);
-			return (1);
-		}
-		gfmsg_info("gfpconcat_get_range_test[%d]: PASS", i);
-	}
-
-	return (0);
-}
-
 struct gfpconcat_file {
 	GFURL url;
 	int fd;
@@ -1016,13 +952,6 @@ gfpconcat_init(int argc, char **argv, char *program_name,
 	gfmsg_init(program_name, msglevel);
 	if (opt->debug) {
 		gfpconcat_debug_print_options(opt);
-	}
-
-	if (opt->test) {
-		/* for regress */
-		if (gfpconcat_get_range_test() != 0) {
-			gfmsg_fatal("gfpconcat_get_range_test");
-		}
 	}
 }
 
