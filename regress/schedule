@@ -1,10 +1,7 @@
 # this should be the first because this does not move to lost+found
 gftool/gfcksum/gfcksum-c.mismatch.sh
 
-lib/libgfarm/gfutil/utf8/utf8_test.sh
 lib/libgfarm/gfarm/conn_cache/conn_cache_stress.sh
-lib/libgfarm/gfarm/gfarm_error_range_alloc/errmsg.sh
-lib/libgfarm/gfarm/gfarm_error_to_errno/all_mapped.sh
 lib/libgfarm/gfarm/gfs_acl/empty_access_dir.sh
 lib/libgfarm/gfarm/gfs_acl/empty_access_file.sh
 lib/libgfarm/gfarm/gfs_acl/empty_default_dir.sh
@@ -128,9 +125,6 @@ gftool/gfmkdir/mkdir-m.sh
 gftool/gfmkdir/mkdir-M.sh
 gftool/gfmkdir/mkdir-u.sh
 gftool/gfmkdir/mkdir-g.sh
-gftool/gfpath/path_dir.sh
-gftool/gfpath/url_dir.sh
-gftool/gfpath/url_base.sh
 gftool/gfpconcat/gfpconcat.sh
 gftool/gfcp/gfcp.sh
 gftool/gfprep/gfpcopy_dir.sh

@@ -15,7 +15,8 @@ BUILDDIR = build-$(shell $(TOP_SRCDIR)/gftool/config-gfarm/gfarm.arch.guess)
 CONFIGURE_OPTS =
 
 # directories which have to be built before the tests, in this order
-BUILD_SUBDIRS = include/gfarm lib server gftool/gfrep gftool/gfprep
+BUILD_SUBDIRS = include/gfarm lib server gftool/gfrep gftool/gfprep \
+	gftool/gfpath
 
 all: test-unit
 

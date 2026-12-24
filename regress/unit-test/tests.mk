@@ -11,6 +11,9 @@ include $(top_srcdir)/server/gfmd/Makefile.inc
 
 # to add a test, add its name here, and its objects to "objects" below.
 TESTS = \
+	lib/libgfarm/gfutil/utf8_test \
+	lib/libgfarm/gfarm/liberror_test \
+	lib/libgfarm/gfarm/path_dir_test \
 	lib/libgfarm/gfarm/humanize_number_test \
 	lib/libgfarm/gfarm/hostspec_test \
 	lib/libgfarm/gfarm/gfp_xdr_test \
@@ -20,6 +23,11 @@ TESTS = \
 	gftool/gfprep/gfurl_test \
 	gftool/gfpconcat/pconcat_test \
 	gftool/gfsetfacl/gfsetfacl_test
+
+# tests of commands, which are shell scripts named *.sh.
+# commands have to be added to BUILD_SUBDIRS in Makefile.
+SH_TESTS = \
+	gftool/gfpath/gfpath_test
 
 # the unit tests of gfptar are embedded in itself
 PYTHON = python3
@@ -95,22 +103,32 @@ $(TESTS): %: %.o
 		$< $(TEST_OBJS) $(UT_LDLIBS) $(TEST_LDLIBS)
 
 # run all tests even if some of them fail.
+# exit status 77 means that the test is skipped.
+# configuration files of the user are not used.
 # temporary files, which only the test of gfptar creates, are put here too.
 test-unit: $(TESTS)
-	@mkdir -p $(dir $(GFPTAR_TEST)) tmp
-	@TMPDIR=`pwd`/tmp; export TMPDIR; \
+	@mkdir -p $(dir $(SH_TESTS) $(GFPTAR_TEST)) tmp
+	@TMPDIR=`pwd`/tmp; HOME=$$TMPDIR; \
+	GFARM_CONFIG_FILE=$(srcdir)/gfarm2.conf; \
+	top_builddir=$(top_builddir); top_srcdir=$(top_srcdir); \
+	srcdir=$(srcdir); PYTHON=$(PYTHON); \
+	export TMPDIR HOME GFARM_CONFIG_FILE \
+		top_builddir top_srcdir srcdir PYTHON; \
 	total=0; failed=0; skipped=0; \
 	run() { \
 		t=$$1; shift; \
 		total=`expr $$total + 1`; \
-		if "$$@" > $$t.log 2>&1; then \
-			echo "PASS $$t: `tail -n 1 $$t.log`"; \
-		else \
-			echo "FAIL $$t"; cat $$t.log; \
-			failed=`expr $$failed + 1`; \
-		fi; \
+		"$$@" > $$t.log 2>&1; \
+		case $$? in \
+		0)	echo "PASS $$t: `tail -n 1 $$t.log`";; \
+		77)	echo "SKIP $$t: `tail -n 1 $$t.log`"; \
+			skipped=`expr $$skipped + 1`;; \
+		*)	echo "FAIL $$t"; cat $$t.log; \
+			failed=`expr $$failed + 1`;; \
+		esac; \
 	}; \
 	for t in $(TESTS); do run $$t ./$$t; done; \
+	for t in $(SH_TESTS); do run $$t sh $(srcdir)/$$t.sh; done; \
 	if $(PYTHON) -c 'import docopt, schema' 2> /dev/null; then \
 		run $(GFPTAR_TEST) $(PYTHON) $(GFPTAR) --test-unit; \
 	else \
