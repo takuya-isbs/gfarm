@@ -33,6 +33,7 @@ TESTS = \
 	server/gfmd/user_test \
 	server/gfmd/quota_test \
 	server/gfmd/inode_test \
+	server/gfsd/gfsd_test \
 	server/gfsd/write_verify_test \
 	gftool/gfhost/gfhost_test \
 	gftool/gfncopy/gfncopy_test \
@@ -98,6 +99,8 @@ GFMD_TESTS = $(filter server/gfmd/%,$(TESTS))
 $(GFMD_TESTS): TEST_OBJS = server/gfmd/gfmd_setup.o $(filter-out \
 	$(GFMD_BUILDDIR)/$(patsubst %_test,%.o,$(notdir $@)),$(GFMD_OBJS))
 $(GFMD_TESTS): TEST_LDLIBS = $(metadb_client_libs)
+server/gfsd/gfsd_test: TEST_OBJS = \
+	$(filter-out server/gfsd/gfsd_without_main.o,$(GFSD_OBJS))
 server/gfsd/write_verify_test: TEST_OBJS = \
 	$(filter-out $(GFSD_BUILDDIR)/write_verify.o,$(GFSD_OBJS))
 gftool/gfprep/gfprep_test: TEST_OBJS = $(GFURL_OBJS) \
