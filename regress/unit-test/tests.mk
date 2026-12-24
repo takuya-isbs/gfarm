@@ -23,6 +23,8 @@ TESTS = \
 	lib/libgfarm/gfarm/humanize_number_test \
 	lib/libgfarm/gfarm/hostspec_test \
 	lib/libgfarm/gfarm/gfp_xdr_test \
+	lib/libgfarm/gfarm/iobuffer_test \
+	lib/libgfarm/gfarm/patmatch_test \
 	server/gfmd/host_test \
 	server/gfmd/user_test \
 	server/gfmd/quota_test \
