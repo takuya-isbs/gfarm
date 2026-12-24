@@ -23,6 +23,7 @@ TESTS = \
 	server/gfmd/quota_test \
 	server/gfmd/inode_test \
 	server/gfsd/write_verify_test \
+	gftool/gfprep/gfprep_test \
 	gftool/gfprep/gfurl_test \
 	gftool/gfpconcat/pconcat_test \
 	gftool/gfsetfacl/gfsetfacl_test
@@ -41,6 +42,8 @@ GFSD_SRCDIR = $(top_srcdir)/server/gfsd
 GFSD_BUILDDIR = $(top_builddir)/server/gfsd
 GFPREP_SRCDIR = $(top_srcdir)/gftool/gfprep
 GFPREP_BUILDDIR = $(top_builddir)/gftool/gfprep
+GFREP_SRCDIR = $(top_srcdir)/gftool/gfrep
+GFREP_BUILDDIR = $(top_builddir)/gftool/gfrep
 
 UT_CFLAGS = $(pthread_includes) $(COMMON_CFLAGS) $(TEST_INCLUDES) \
 	-I$(srcdir) -I$(GFUTIL_SRCDIR) -I$(GFSL_SRCDIR) -I$(GFARMLIB_SRCDIR) \
@@ -53,7 +56,8 @@ server/gfmd/%.o: TEST_INCLUDES = -I$(GFMD_SRCDIR) \
 server/gfsd/%.o: TEST_INCLUDES = -I$(GFSD_SRCDIR) \
 	-DGFARM_DEFAULT_BINDIR='"/nonexistent"'
 gftool/%.o: TEST_INCLUDES = -I$(top_srcdir)/gftool/gfpconcat \
-	-I$(top_srcdir)/gftool/gfsetfacl -I$(GFPREP_SRCDIR)
+	-I$(top_srcdir)/gftool/gfsetfacl -I$(GFPREP_SRCDIR) \
+	-I$(GFREP_SRCDIR)
 
 # objects
 
@@ -80,6 +84,10 @@ $(GFMD_TESTS): TEST_OBJS = server/gfmd/gfmd_setup.o $(filter-out \
 $(GFMD_TESTS): TEST_LDLIBS = $(metadb_client_libs)
 server/gfsd/write_verify_test: TEST_OBJS = \
 	$(filter-out $(GFSD_BUILDDIR)/write_verify.o,$(GFSD_OBJS))
+gftool/gfprep/gfprep_test: TEST_OBJS = $(GFURL_OBJS) \
+	$(GFPREP_BUILDDIR)/gfarm_parallel.o \
+	$(GFPREP_BUILDDIR)/gfarm_dirtree.o $(GFPREP_BUILDDIR)/gfarm_fifo.o \
+	$(GFPREP_BUILDDIR)/gfarm_pfunc.o $(GFREP_BUILDDIR)/gfarm_list.o
 gftool/gfprep/gfurl_test: TEST_OBJS = \
 	$(filter-out $(GFPREP_BUILDDIR)/gfurl.o,$(GFURL_OBJS))
 gftool/gfpconcat/pconcat_test: TEST_OBJS = $(GFURL_OBJS)
