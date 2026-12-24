@@ -11,6 +11,10 @@ include $(top_srcdir)/server/gfmd/Makefile.inc
 
 # to add a test, add its name here, and its objects to "objects" below.
 TESTS = \
+	lib/libgfarm/gfutil/hash_test \
+	lib/libgfarm/gfutil/id_table_test \
+	lib/libgfarm/gfutil/lru_cache_test \
+	lib/libgfarm/gfutil/timeval_test \
 	lib/libgfarm/gfutil/utf8_test \
 	lib/libgfarm/gfarm/liberror_test \
 	lib/libgfarm/gfarm/path_dir_test \
