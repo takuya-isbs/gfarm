@@ -27,6 +27,7 @@ TESTS = \
 # tests of commands, which are shell scripts named *.sh.
 # commands have to be added to BUILD_SUBDIRS in Makefile.
 SH_TESTS = \
+	gftool/gfjournal/gfjournal_test \
 	gftool/gfpath/gfpath_test
 
 # the unit tests of gfptar are embedded in itself

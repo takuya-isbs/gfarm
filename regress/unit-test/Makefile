@@ -16,7 +16,7 @@ CONFIGURE_OPTS =
 
 # directories which have to be built before the tests, in this order
 BUILD_SUBDIRS = include/gfarm lib server gftool/gfrep gftool/gfprep \
-	gftool/gfpath
+	gftool/gfjournal gftool/gfpath
 
 all: test-unit
 
