@@ -2512,6 +2512,42 @@ class TestGfptar(unittest.TestCase):
         self.assertEqual(GfURL.init('./abc/def').parent.url_str,
                          "abc")
 
+    def test_subpath(self):
+        for base, path, expected in [
+                ('gfarm:/a', 'gfarm:/a/b/c', 'b/c'),
+                ('gfarm:/a', 'gfarm:/a', ''),
+                ('gfarm://host/a', 'gfarm://host/a/b', 'b'),
+                ('/a', '/a/b', 'b')]:
+            with self.subTest(base=base, path=path):
+                self.assertEqual(GfURL.init(base).subpath(path), expected)
+
+    def test_mode_convert(self):
+        for text, mode, file_type in [
+                ('-rw-r--r--', 0o644, GfURLEntry.TYPE_FILE),
+                ('----------', 0o000, GfURLEntry.TYPE_FILE),
+                ('drwxr-x--x', 0o751, GfURLEntry.TYPE_DIR),
+                ('lrwxrwxrwx', 0o777, GfURLEntry.TYPE_SYMLINK),
+                # setuid, setgid and sticky bit, with and without "x"
+                ('-rwsr-xr-x', 0o4755, GfURLEntry.TYPE_FILE),
+                ('-rwSr--r--', 0o4644, GfURLEntry.TYPE_FILE),
+                ('-rwxr-sr-x', 0o2755, GfURLEntry.TYPE_FILE),
+                ('-rw-r-Sr--', 0o2644, GfURLEntry.TYPE_FILE),
+                ('drwxrwxrwt', 0o1777, GfURLEntry.TYPE_DIR),
+                ('drwxrwxrwT', 0o1776, GfURLEntry.TYPE_DIR)]:
+            with self.subTest(text):
+                self.assertEqual(GfURLGfarm.mode_convert(text, 'name'),
+                                 (mode, file_type))
+
+    def test_dbgz_filename(self):
+        # InfoDB.dbgz_filename() and PATT_DBGZ have to be consistent
+        for gen, serial in [(1, 1), (2, 99), (10, 9999), (1, 10000)]:
+            with self.subTest(gen=gen, serial=serial):
+                name = InfoDB.dbgz_filename(gen, serial)
+                m = re.match(InfoDB.PATT_DBGZ, name)
+                self.assertIsNotNone(m, name)
+                self.assertEqual((int(m.group(1)), int(m.group(2))),
+                                 (gen, serial))
+
     def test_DBDict(self):
         euid = os.geteuid()
         tmpdir = tempfile.TemporaryDirectory(prefix=f"gfptar-test-{euid}-",
@@ -2846,6 +2882,10 @@ class GfptarProgram(Program):
                     self.cmd_list_simple(indir)
                 return
 
+            if self.opt['--test-unit']:
+                self.log_init()
+                self.test_unit()
+                return
             if self.opt['--test']:
                 self.test_main_short()
                 return
@@ -6011,6 +6051,7 @@ Options:
                             [default: si]
   --memory=BYTES            Upper limit of memory size (bytes)
                             (default: no limit) (ex. 2Gi)
+  --test-unit               Run unit tests which do not need Gfarm
   --test                    Run short tests (-q option is recommended)
   --test-long               Run long  tests (-q option is recommended)
   --test-workdir-local=DIR  Local directory for test [default: /tmp]
@@ -6038,6 +6079,7 @@ Usage:
   {f} [options] --test
   {f} [options] --test -C DIR MEMBER...
   {f} [options] --test-long
+  {f} [options] --test-unit
   {f} -? | --help
 """.format(f=progname,
            tempdir=tempfile.gettempdir(),
@@ -6077,6 +6119,7 @@ _schema = Schema({
     '--memory': Or(Use(unhumanize_number), None),
     '--test': bool,
     '--test-long': bool,
+    '--test-unit': bool,
     '--test-workdir-local': Or(str, None),
     '--test-workdir-gfarm': Or(str, None),
     '--dummy-num': Or(Use(unhumanize_number), None),
