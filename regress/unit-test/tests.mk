@@ -7,26 +7,74 @@ srcdir = .
 default: test-unit
 
 include $(top_srcdir)/makes/var.mk
+include $(top_srcdir)/server/gfmd/Makefile.inc
 
-# to add a test, add its name here.
+# to add a test, add its name here, and its objects to "objects" below.
 TESTS = \
 	lib/libgfarm/gfarm/humanize_number_test \
 	lib/libgfarm/gfarm/hostspec_test \
-	lib/libgfarm/gfarm/gfp_xdr_test
+	lib/libgfarm/gfarm/gfp_xdr_test \
+	server/gfmd/quota_test \
+	server/gfmd/inode_test \
+	server/gfsd/write_verify_test
 
-UT_CFLAGS = $(pthread_includes) $(COMMON_CFLAGS) \
+GFSD_SRCDIR = $(top_srcdir)/server/gfsd
+GFSD_BUILDDIR = $(top_builddir)/server/gfsd
+
+UT_CFLAGS = $(pthread_includes) $(COMMON_CFLAGS) $(TEST_INCLUDES) \
 	-I$(srcdir) -I$(GFUTIL_SRCDIR) -I$(GFSL_SRCDIR) -I$(GFARMLIB_SRCDIR) \
 	$(openssl_includes) $(metadb_client_includes) $(optional_cflags)
 UT_LDLIBS = $(COMMON_LDFLAGS) $(GFARMLIB) $(LIBS)
+
+# "host.h" exists in both libgfarm and gfmd, the latter has to be found first
+server/gfmd/%.o: TEST_INCLUDES = -I$(GFMD_SRCDIR) \
+	-DGFMD_CONFIG='"/nonexistent"'
+server/gfsd/%.o: TEST_INCLUDES = -I$(GFSD_SRCDIR) \
+	-DGFARM_DEFAULT_BINDIR='"/nonexistent"'
+
+# objects
+
+# other modules refer to gfmd.c and gfsd.c, thus these are linked too,
+# with their main() renamed.
+LDAP_OBJS = $(GFMD_BUILDDIR)/db_ldap.lo
+POSTGRESQL_OBJS = $(GFMD_BUILDDIR)/db_pgsql.lo
+GFMD_OBJS = server/gfmd/gfmd_without_main.o $(GFMD_COMMON_OBJS) \
+	$(GFMD_BUILDDIR)/db_journal.o $(GFMD_BUILDDIR)/fs.o \
+	$(GFMD_BUILDDIR)/failover_notify.o $(GFMD_BUILDDIR)/auth_uid.o \
+	$(ldap_objs) $(postgresql_objs) $(optional_objs)
+GFSD_OBJS = server/gfsd/gfsd_without_main.o \
+	$(GFSD_BUILDDIR)/loadavg.o $(GFSD_BUILDDIR)/statfs.o \
+	$(GFSD_BUILDDIR)/spck.o $(GFSD_BUILDDIR)/write_verify.o
+
+# a module which is included by the test has to be excluded
+server/gfmd/quota_test: TEST_OBJS = \
+	$(filter-out $(GFMD_BUILDDIR)/quota.o,$(GFMD_OBJS))
+server/gfmd/inode_test: TEST_OBJS = $(GFMD_OBJS)
+server/gfmd/quota_test server/gfmd/inode_test: \
+	TEST_LDLIBS = $(metadb_client_libs)
+server/gfsd/write_verify_test: TEST_OBJS = \
+	$(filter-out $(GFSD_BUILDDIR)/write_verify.o,$(GFSD_OBJS))
+
+server/gfmd/quota_test server/gfmd/inode_test: \
+	server/gfmd/gfmd_without_main.o
+server/gfsd/write_verify_test: server/gfsd/gfsd_without_main.o
 
 # always rebuild, because the tests depend on *.c files of the products
 $(TESTS:=.o): %.o: $(srcdir)/%.c FORCE
 	@mkdir -p $(dir $@)
 	$(CC) $(UT_CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
+server/gfmd/gfmd_without_main.o: $(GFMD_SRCDIR)/gfmd.c FORCE
+	@mkdir -p $(dir $@)
+	$(CC) $(UT_CFLAGS) $(CPPFLAGS) -Dmain=gfmd_main -c -o $@ $<
+
+server/gfsd/gfsd_without_main.o: $(GFSD_SRCDIR)/gfsd.c FORCE
+	@mkdir -p $(dir $@)
+	$(CC) $(UT_CFLAGS) $(CPPFLAGS) -Dmain=gfsd_main -c -o $@ $<
+
 $(TESTS): %: %.o
 	$(LIBTOOL) --mode=link $(CCLD) $(UT_CFLAGS) $(LDFLAGS) -o $@ \
-		$< $(UT_LDLIBS)
+		$< $(TEST_OBJS) $(UT_LDLIBS) $(TEST_LDLIBS)
 
 # run all tests even if some of them fail.
 test-unit: $(TESTS)
