@@ -13,3 +13,10 @@ gfarm_error_t gfmd_setup_modules(void);
 
 /* a string which consists of len characters. the result has to be freed */
 char *gfmd_test_repeat(char c, size_t len);
+
+/* these exit in case of an error. a user has to be entered before groups */
+struct user;
+struct group;
+struct user *gfmd_test_enter_user(const char *username);
+struct group *gfmd_test_enter_group(const char *groupname,
+	const char *member1, const char *member2);	/* or NULL */

@@ -106,3 +106,56 @@ gfmd_test_repeat(char c, size_t len)
 	s[len] = '\0';
 	return (s);
 }
+
+static char *
+strdup_or_abort(const char *s)
+{
+	char *r = strdup(s);
+
+	if (r == NULL)
+		abort();
+	return (r);
+}
+
+struct user *
+gfmd_test_enter_user(const char *username)
+{
+	struct gfarm_user_info ui;
+	struct user *u;
+	gfarm_error_t e;
+
+	ui.username = strdup_or_abort(username);
+	ui.realname = strdup_or_abort("");
+	ui.homedir = strdup_or_abort("/");
+	ui.gsi_dn = strdup_or_abort("");
+	e = user_tenant_enter(&ui, &u);
+	if (e != GFARM_ERR_NO_ERROR) {
+		printf("user %s: %s\n", username, gfarm_error_string(e));
+		exit(EXIT_FAILURE);
+	}
+	return (u);
+}
+
+struct group *
+gfmd_test_enter_group(const char *groupname, const char *member1,
+	const char *member2)
+{
+	struct gfarm_group_info gi;
+	gfarm_error_t e;
+
+	gi.groupname = strdup_or_abort(groupname);
+	gi.usernames = calloc(2, sizeof(gi.usernames[0]));
+	if (gi.usernames == NULL)
+		abort();
+	gi.nusers = 0;
+	if (member1 != NULL)
+		gi.usernames[gi.nusers++] = strdup_or_abort(member1);
+	if (member2 != NULL)
+		gi.usernames[gi.nusers++] = strdup_or_abort(member2);
+	e = group_info_add(&gi);
+	if (e != GFARM_ERR_NO_ERROR) {
+		printf("group %s: %s\n", groupname, gfarm_error_string(e));
+		exit(EXIT_FAILURE);
+	}
+	return (group_tenant_lookup(groupname));
+}

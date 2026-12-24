@@ -41,25 +41,6 @@ info_verify(void)
 	}
 }
 
-static struct user *
-enter(const char *username)
-{
-	struct gfarm_user_info ui;
-	struct user *u;
-	gfarm_error_t e;
-
-	ui.username = strdup(username);
-	ui.realname = strdup("");
-	ui.homedir = strdup("/");
-	ui.gsi_dn = strdup("");
-	e = user_tenant_enter(&ui, &u);
-	UT_CHECK(e == GFARM_ERR_NO_ERROR, "%s: %s", username,
-	    gfarm_error_string(e));
-	if (e != GFARM_ERR_NO_ERROR)
-		exit(ut_result());
-	return (u);
-}
-
 /* steps are executed in this order */
 static void
 auth_id(void)
@@ -67,7 +48,8 @@ auth_id(void)
 	enum { MODIFY, REMOVE };
 	char *longest = gfmd_test_repeat('x', GFARM_AUTH_USER_ID_MAX);
 	char *too_long = gfmd_test_repeat('x', GFARM_AUTH_USER_ID_MAX + 1);
-	struct user *u1 = enter("user1"), *u2 = enter("user2");
+	struct user *u1 = gfmd_test_enter_user("user1");
+	struct user *u2 = gfmd_test_enter_user("user2");
 	const struct {
 		const char *name;
 		int op;
