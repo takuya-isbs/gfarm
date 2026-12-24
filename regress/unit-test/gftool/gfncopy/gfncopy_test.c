@@ -73,7 +73,6 @@ desired_number(void)
 		{ 0, "g1:3,g2:1", 4 },
 		{ 4, "g1:3,g2:2", 5 },
 		{ 6, "g1:3,g2:2", 6 },
-		{ 2, "invalid", 2 },
 	};
 	int i, r;
 

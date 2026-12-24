@@ -9,8 +9,9 @@
 #	$ make test-unit BUILDDIR=build-asan \
 #		CONFIGURE_OPTS='CFLAGS="-g -O1 -Wall -fsanitize=address"'
 #
-# to use ThreadSanitizer:
-#	$ make test-unit BUILDDIR=build-tsan \
+# to use ThreadSanitizer ("setarch -R" may be necessary, because it may not
+# work with the address space randomization):
+#	$ setarch -R make test-unit BUILDDIR=build-tsan \
 #		CONFIGURE_OPTS='CFLAGS="-g -O1 -Wall -fsanitize=thread"'
 
 UT_SRCDIR := $(CURDIR)

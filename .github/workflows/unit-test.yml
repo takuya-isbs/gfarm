@@ -10,9 +10,23 @@ permissions:
 jobs:
 
   unit-test:
-    name: Run unit tests
-    runs-on: ubuntu-latest
+    name: Run unit tests (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: default
+            os: ubuntu-latest
+            configure_opts: ''
+          - name: AddressSanitizer
+            os: ubuntu-24.04
+            configure_opts: 'CFLAGS="-g -O1 -Wall -fsanitize=address"'
+          - name: ThreadSanitizer
+            os: ubuntu-24.04
+            configure_opts: 'CFLAGS="-g -O1 -Wall -fsanitize=thread"'
 
     steps:
       - name: checkout
@@ -25,5 +39,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             gcc make libssl-dev python3-docopt python3-schema flake8
 
+      # ThreadSanitizer may not work with the address space randomization
       - name: make test-unit
-        run: make -j"$(nproc)" -C regress/unit-test test-unit
+        run: >-
+          setarch -R make -j"$(nproc)" -C regress/unit-test test-unit
+          CONFIGURE_OPTS='${{ matrix.configure_opts }}'

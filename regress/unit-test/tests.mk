@@ -135,13 +135,16 @@ $(TESTS): %: %.o
 # exit status 77 means that the test is skipped.
 # configuration files of the user are not used.
 # temporary files, which only the test of gfptar creates, are put here too.
+# some tests include *.c of libgfarm, thus the same variables exist in both
+# the test and libgfarm. this isn't a problem of the products.
 test-unit: $(TESTS)
 	@mkdir -p $(dir $(SH_TESTS)) tmp
 	@TMPDIR=`pwd`/tmp; HOME=$$TMPDIR; \
 	GFARM_CONFIG_FILE=$(srcdir)/gfarm2.conf; \
 	top_builddir=$(top_builddir); top_srcdir=$(top_srcdir); \
 	srcdir=$(srcdir); PYTHON=$(PYTHON); \
-	export TMPDIR HOME GFARM_CONFIG_FILE \
+	ASAN_OPTIONS="detect_odr_violation=0:$$ASAN_OPTIONS"; \
+	export TMPDIR HOME GFARM_CONFIG_FILE ASAN_OPTIONS \
 		top_builddir top_srcdir srcdir PYTHON; \
 	total=0; failed=0; skipped=0; \
 	run() { \
