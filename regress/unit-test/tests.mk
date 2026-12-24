@@ -25,7 +25,11 @@ TESTS = \
 	lib/libgfarm/gfarm/gfp_xdr_test \
 	lib/libgfarm/gfarm/iobuffer_test \
 	lib/libgfarm/gfarm/patmatch_test \
+	server/gfmd/dir_test \
 	server/gfmd/host_test \
+	server/gfmd/inum_string_list_test \
+	server/gfmd/quota_dir_test \
+	server/gfmd/uint64_map_test \
 	server/gfmd/user_test \
 	server/gfmd/quota_test \
 	server/gfmd/inode_test \
