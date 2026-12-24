@@ -16,10 +16,20 @@ TESTS = \
 	lib/libgfarm/gfarm/gfp_xdr_test \
 	server/gfmd/quota_test \
 	server/gfmd/inode_test \
-	server/gfsd/write_verify_test
+	server/gfsd/write_verify_test \
+	gftool/gfprep/gfurl_test \
+	gftool/gfpconcat/pconcat_test \
+	gftool/gfsetfacl/gfsetfacl_test
+
+# the unit tests of gfptar are embedded in itself
+PYTHON = python3
+GFPTAR = $(top_srcdir)/gftool/gfptar/gfptar
+GFPTAR_TEST = gftool/gfptar/gfptar
 
 GFSD_SRCDIR = $(top_srcdir)/server/gfsd
 GFSD_BUILDDIR = $(top_builddir)/server/gfsd
+GFPREP_SRCDIR = $(top_srcdir)/gftool/gfprep
+GFPREP_BUILDDIR = $(top_builddir)/gftool/gfprep
 
 UT_CFLAGS = $(pthread_includes) $(COMMON_CFLAGS) $(TEST_INCLUDES) \
 	-I$(srcdir) -I$(GFUTIL_SRCDIR) -I$(GFSL_SRCDIR) -I$(GFARMLIB_SRCDIR) \
@@ -31,6 +41,8 @@ server/gfmd/%.o: TEST_INCLUDES = -I$(GFMD_SRCDIR) \
 	-DGFMD_CONFIG='"/nonexistent"'
 server/gfsd/%.o: TEST_INCLUDES = -I$(GFSD_SRCDIR) \
 	-DGFARM_DEFAULT_BINDIR='"/nonexistent"'
+gftool/%.o: TEST_INCLUDES = -I$(top_srcdir)/gftool/gfpconcat \
+	-I$(top_srcdir)/gftool/gfsetfacl -I$(GFPREP_SRCDIR)
 
 # objects
 
@@ -45,6 +57,9 @@ GFMD_OBJS = server/gfmd/gfmd_without_main.o $(GFMD_COMMON_OBJS) \
 GFSD_OBJS = server/gfsd/gfsd_without_main.o \
 	$(GFSD_BUILDDIR)/loadavg.o $(GFSD_BUILDDIR)/statfs.o \
 	$(GFSD_BUILDDIR)/spck.o $(GFSD_BUILDDIR)/write_verify.o
+GFURL_OBJS = $(GFPREP_BUILDDIR)/gfurl.o $(GFPREP_BUILDDIR)/gfurl_local.o \
+	$(GFPREP_BUILDDIR)/gfurl_gfarm.o $(GFPREP_BUILDDIR)/gfurl_hpss.o \
+	$(GFPREP_BUILDDIR)/gfarm_cmd.o $(GFPREP_BUILDDIR)/gfmsg.o
 
 # a module which is included by the test has to be excluded
 server/gfmd/quota_test: TEST_OBJS = \
@@ -54,6 +69,9 @@ server/gfmd/quota_test server/gfmd/inode_test: \
 	TEST_LDLIBS = $(metadb_client_libs)
 server/gfsd/write_verify_test: TEST_OBJS = \
 	$(filter-out $(GFSD_BUILDDIR)/write_verify.o,$(GFSD_OBJS))
+gftool/gfprep/gfurl_test: TEST_OBJS = \
+	$(filter-out $(GFPREP_BUILDDIR)/gfurl.o,$(GFURL_OBJS))
+gftool/gfpconcat/pconcat_test: TEST_OBJS = $(GFURL_OBJS)
 
 server/gfmd/quota_test server/gfmd/inode_test: \
 	server/gfmd/gfmd_without_main.o
@@ -77,8 +95,11 @@ $(TESTS): %: %.o
 		$< $(TEST_OBJS) $(UT_LDLIBS) $(TEST_LDLIBS)
 
 # run all tests even if some of them fail.
+# temporary files, which only the test of gfptar creates, are put here too.
 test-unit: $(TESTS)
-	@total=0; failed=0; \
+	@mkdir -p $(dir $(GFPTAR_TEST)) tmp
+	@TMPDIR=`pwd`/tmp; export TMPDIR; \
+	total=0; failed=0; skipped=0; \
 	run() { \
 		t=$$1; shift; \
 		total=`expr $$total + 1`; \
@@ -90,7 +111,13 @@ test-unit: $(TESTS)
 		fi; \
 	}; \
 	for t in $(TESTS); do run $$t ./$$t; done; \
-	echo "$$total tests, $$failed failed"; \
+	if $(PYTHON) -c 'import docopt, schema' 2> /dev/null; then \
+		run $(GFPTAR_TEST) $(PYTHON) $(GFPTAR) --test-unit; \
+	else \
+		echo "SKIP $(GFPTAR_TEST): no $(PYTHON), docopt or schema"; \
+		total=`expr $$total + 1`; skipped=`expr $$skipped + 1`; \
+	fi; \
+	echo "$$total tests, $$failed failed, $$skipped skipped"; \
 	test $$failed -eq 0
 
 FORCE:
